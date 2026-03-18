@@ -1,0 +1,116 @@
+البيجر
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>CID TERMINAL | DAMON SKYLER</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        :root { --green: #00ff41; --dark-green: #003b00; --bg: #050505; }
+        body { background: var(--bg); color: var(--green); font-family: 'Courier New', monospace; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        
+        /* شاشة التشفير قبل الدخول */
+        #login-screen { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 5px solid var(--dark-green); }
+        .glitch { font-size: 20px; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 5px; }
+        .pass-input { background: #000; border: 1px solid var(--green); color: var(--green); padding: 15px; text-align: center; width: 250px; font-size: 18px; outline: none; }
+
+        /* واجهة البيجر */
+        .pager-frame { width: 350px; height: 550px; background: #111; border: 8px solid #222; border-radius: 30px; padding: 20px; box-shadow: 0 0 50px #000; display: none; flex-direction: column; }
+        .screen { flex: 1; background: #0a0e0a; border: 2px solid #1a1a1a; border-radius: 5px; padding: 10px; overflow-y: auto; margin-bottom: 15px; box-shadow: inset 0 0 20px #000; }
+        
+        .msg-box { border-bottom: 1px solid #1a1a1a; padding: 8px 0; font-size: 13px; animation: scan 0.5s ease-out; }
+        .sender { font-weight: bold; color: #fff; font-size: 11px; display: block; }
+        
+        input, button { width: 100%; background: #000; border: 1px solid var(--green); color: var(--green); padding: 12px; margin-bottom: 10px; border-radius: 5px; box-sizing: border-box; }
+        button { font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: var(--green); color: #000; }
+
+        @keyframes scan { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glitch">CID ENCRYPTION SYSTEM</div>
+        <input type="password" id="pass" class="pass-input" placeholder="ENTER ACCESS CODE" onkeypress="checkPass(event)">
+        <div style="font-size: 10px; margin-top: 10px; color: #333;">UNAUTHORIZED ACCESS IS PROHIBITED</div>
+    </div>
+
+    <div class="pager-frame" id="main-pager">
+        <div style="text-align: center; font-size: 10px; margin-bottom: 10px; letter-spacing: 3px;">PAGER UNIT : DAMON SKYLER</div>
+        <div class="screen" id="log">
+            <div class="msg-box"><span class="sender">SYSTEM</span> ENCRYPTED CONNECTION ESTABLISHED...</div>
+        </div>
+        
+        <input type="text" id="username" placeholder="كود العميل (مثلاً: Agent-01)">
+        <input type="text" id="textMsg" placeholder="اكتب رسالتك الاستخباراتية...">
+        <button onclick="sendMsg()">TRANSMIT (إرسال)</button>
+        <div style="font-size: 9px; text-align: center; color: #444;">SECURE LINE 778-X</div>
+    </div>
+
+    <script>
+        // --- 1. نظام التشفير ---
+        const MASTER_CODE = "12312"; // غير كلمة المرور هنا
+
+        function checkPass(e) {
+            if(e.key === "Enter") {
+                if(document.getElementById('pass').value === MASTER_CODE) {
+                    document.getElementById('login-screen').style.display = "none";
+                    document.getElementById('main-pager').style.display = "flex";
+                    playBeep(400, 0.5);
+                } else {
+                    alert("ACCESS DENIED");
+                    document.getElementById('pass').value = "";
+                }
+            }
+        }
+
+        // --- 2. إعدادات Firebase (الاستقبال الحقيقي) ---
+        // ملاحظة: تحتاج لإنشاء مشروع Firebase مجاني ووضع إعداداته هنا ليعمل بين جهازين
+        const firebaseConfig = {
+            apiKey: "AIza...",
+            databaseURL: "https://your-project.firebaseio.com"
+        };
+        // firebase.initializeApp(firebaseConfig);
+        // const db = firebase.database().ref("messages");
+
+        // --- 3. وظائف الإرسال والاستقبال ---
+        function sendMsg() {
+            const user = document.getElementById('username').value || "Unknown Agent";
+            const msg = document.getElementById('textMsg').value;
+            if(!msg) return;
+
+            // إضافة للواجهة (محاكاة)
+            addMessageToScreen(user, msg);
+            playBeep(800, 0.1);
+            document.getElementById('textMsg').value = "";
+            
+            // لإرسالها حقيقياً لخويك، نستخدم:
+            // db.push({ user, msg, time: Date.now() });
+        }
+
+        function addMessageToScreen(user, msg) {
+            const log = document.getElementById('log');
+            const time = new Date().toLocaleTimeString('ar-SA');
+            log.innerHTML += `
+                <div class="msg-box">
+                    <span class="sender">${user} | ${time}</span>
+                    ${msg}
+                </div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function playBeep(freq, dur) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + dur);
+        }
+    </script>
+</body>
+</html>
